@@ -383,13 +383,33 @@ var WAV_BYTES = 44100 * 2 * 2 * SONGS_SECONDS;        // CD quality: 44.1 kHz, 1
 
 var audioCtx = null;
 var audioFilter = null;
+var audioMaster = null;
 var audioNodes = [];
 var audioStopTimer = null;
 var audioPlaying = false;
+var audioPlayToken = 0;   // bumped on stop, so a pending loop pass does not restart
+
+// Melody as [frequency, beats] pairs (0 = rest). Two 16-beat phrases
+// with held notes produce the rhythm variation; 32 beats per loop.
+var BEAT_SECONDS = 0.3;
+var MELODY = [
+  // Phrase 1: rising arpeggio, then a held low C
+  [262, 1], [330, 1], [392, 1], [523, 1],
+  [494, 1], [392, 1], [440, 1], [392, 1],
+  [330, 1], [349, 1], [440, 1], [392, 1],
+  [330, 1], [294, 1], [262, 2],
+  // Phrase 2: higher answer phrase, ends with a rest before the loop repeats
+  [659, 1], [587, 1], [523, 1], [440, 1],
+  [392, 1], [440, 1], [494, 1], [587, 1],
+  [523, 1], [494, 1], [440, 2],
+  [392, 1], [330, 1], [262, 1], [0, 1]
+];
+// Bass root per bar (32 beats = 8 bars of 4 beats): C, C, F, G, C, A, F, G
+var BASS_ROOTS = [131, 131, 175, 196, 131, 110, 175, 196];
 
 function bitrateToCutoff(kbps) {
-  // 32 kbps sounds muffled (~1 kHz); 320 kbps keeps almost everything (~16 kHz).
-  return 1000 + (kbps - 32) / (320 - 32) * 15000;
+  // 16 kbps sounds very muffled (~1 kHz); 320 kbps keeps almost everything (~16 kHz).
+  return 1000 + (kbps - 16) / (320 - 16) * 15000;
 }
 
 function formatSongMb(bytes) {
@@ -412,6 +432,7 @@ function updateAudioSizes() {
 }
 
 function stopAudio() {
+  audioPlayToken++;   // cancel any pending loop pass
   if (audioStopTimer) {
     clearTimeout(audioStopTimer);
     audioStopTimer = null;
@@ -425,6 +446,56 @@ function stopAudio() {
   audioButton.textContent = "Play melody";
 }
 
+// One oscillator note with a short fade in/out envelope.
+function scheduleNote(freq, type, startAt, durationSec, peak) {
+  var osc = audioCtx.createOscillator();
+  osc.type = type;
+  osc.frequency.value = freq;
+
+  var gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(0.0001, startAt);
+  gain.gain.exponentialRampToValueAtTime(peak, startAt + 0.03);
+  gain.gain.exponentialRampToValueAtTime(0.0001, startAt + Math.max(0.05, durationSec - 0.05));
+
+  osc.connect(gain);
+  gain.connect(audioMaster);
+  osc.start(startAt);
+  osc.stop(startAt + durationSec + 0.02);
+  audioNodes.push(osc);
+}
+
+// Schedule one full pass of the melody + bass, then schedule the next
+// pass when it finishes, so playback loops until Stop is pressed.
+function schedulePass(token) {
+  if (!audioPlaying || token !== audioPlayToken) return;
+
+  var startAt = audioCtx.currentTime + 0.06;
+  var beat = 0;
+
+  MELODY.forEach(function (pair) {
+    var freq = pair[0];
+    var beats = pair[1];
+    if (freq > 0) {
+      scheduleNote(freq, "triangle", startAt + beat * BEAT_SECONDS, beats * BEAT_SECONDS, 0.9);
+    }
+    beat += beats;
+  });
+
+  // Bass line: root note on beats 1 and 3 of every bar (beat 2 = fifth above root).
+  for (var b = 0; b < beat; b++) {
+    if (b % 4 === 0 || b % 4 === 2) {
+      var rootFreq = BASS_ROOTS[Math.floor(b / 4) % BASS_ROOTS.length];
+      var freq2 = b % 4 === 2 ? rootFreq * 1.5 : rootFreq;
+      scheduleNote(freq2, "sine", startAt + b * BEAT_SECONDS, BEAT_SECONDS * 1.8, 0.4);
+    }
+  }
+
+  var passSeconds = beat * BEAT_SECONDS + 0.1;
+  audioStopTimer = setTimeout(function () {
+    schedulePass(token);
+  }, passSeconds * 1000);
+}
+
 function playAudio() {
   if (!audioCtx) {
     var AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -436,42 +507,22 @@ function playAudio() {
   }
   audioCtx.resume();
 
-  audioFilter = audioCtx.createBiquadFilter();
-  audioFilter.type = "lowpass";
+  if (!audioFilter) {
+    audioFilter = audioCtx.createBiquadFilter();
+    audioFilter.type = "lowpass";
+    audioFilter.connect(audioCtx.destination);
+  }
   audioFilter.frequency.value = bitrateToCutoff(Number(audioSlider.value));
-  audioFilter.connect(audioCtx.destination);
 
-  var master = audioCtx.createGain();
-  master.gain.value = 0.15;
-  master.connect(audioFilter);
-  audioNodes.push(master);
-
-  // Simple melody; the last note is high, so low bitrates clearly dull it.
-  var notes = [262, 330, 392, 523, 392, 330, 262, 784, 1047];
-  var noteLength = 0.4;
-  var startAt = audioCtx.currentTime + 0.05;
-
-  notes.forEach(function (freq, i) {
-    var osc = audioCtx.createOscillator();
-    osc.type = "triangle";
-    osc.frequency.value = freq;
-
-    var gain = audioCtx.createGain();
-    var t = startAt + i * noteLength;
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(0.9, t + 0.03);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + noteLength - 0.05);
-
-    osc.connect(gain);
-    gain.connect(master);
-    osc.start(t);
-    osc.stop(t + noteLength);
-    audioNodes.push(osc);
-  });
+  audioMaster = audioCtx.createGain();
+  audioMaster.gain.value = 0.15;
+  audioMaster.connect(audioFilter);
+  audioNodes.push(audioMaster);
 
   audioPlaying = true;
+  audioPlayToken++;
   audioButton.textContent = "Stop";
-  audioStopTimer = setTimeout(stopAudio, notes.length * noteLength * 1000 + 200);
+  schedulePass(audioPlayToken);
 }
 
 audioButton.addEventListener("click", function () {
