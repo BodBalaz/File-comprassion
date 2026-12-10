@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How File Compression Works</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <h1>How File Compression Works</h1>
+  <p class="subtitle">Smaller files by exploiting patterns.</p>
+</header>
+
+<main>
+
+  <section id="how">
+    <h2>1. How lossless works: find repetition</h2>
+
+    <h3>RLE — store the count</h3>
+    <div class="widget" id="rle-widget">
+      <label for="rle-input">Text:</label>
+      <input type="text" id="rle-input" value="AAAAABBBCCDDDD" maxlength="60"
+             autocomplete="off" spellcheck="false">
+      <div class="preset-row" role="group" aria-label="Example texts">
+        <button type="button" data-rle-preset="AAAAABBBCCDDDD">Runs</button>
+        <button type="button" data-rle-preset="ABABABABABAB">Alternating</button>
+        <button type="button" data-rle-preset="THETHETHETHE">Pattern</button>
+      </div>
+      <div class="result-grid">
+        <div>
+          <span class="result-label">Original</span>
+          <output id="rle-original" class="mono-output"></output>
+          <span class="result-size" id="rle-original-size"></span>
+        </div>
+        <div>
+          <span class="result-label">Compressed</span>
+          <output id="rle-encoded" class="mono-output"></output>
+          <span class="result-size" id="rle-encoded-size"></span>
+        </div>
+      </div>
+      <div class="bar-row">
+        <span>Original</span>
+        <div class="bar"><div id="rle-bar-original" class="bar-fill plain"></div></div>
+      </div>
+      <div class="bar-row">
+        <span>Compressed</span>
+        <div class="bar"><div id="rle-bar-encoded" class="bar-fill accent"></div></div>
+      </div>
+      <p id="rle-message" class="widget-message" aria-live="polite"></p>
+      <p class="note"><code>AAAAABBBCC</code> → <code>5A3B2C</code>. No runs, no gain.</p>
+    </div>
+
+    <h3>Huffman — frequent symbols, short codes</h3>
+    <div class="widget" id="huffman-widget">
+      <div class="preset-row" role="group" aria-label="Example texts">
+        <button type="button" data-huff-preset="THE CAT SAT ON THE MAT">Sentence</button>
+        <button type="button" data-huff-preset="AAAAABBBCCDDDEEFG">Many repeats</button>
+        <button type="button" data-huff-preset="ABCDEFGHIJKLMNOP">All different</button>
+      </div>
+      <p class="mono-output" id="huff-text"></p>
+      <p id="huff-summary" aria-live="polite"></p>
+      <div class="bar-row">
+        <span>Plain (8 bits/char)</span>
+        <div class="bar"><div id="huff-bar-original" class="bar-fill plain"></div></div>
+      </div>
+      <div class="bar-row">
+        <span>Huffman</span>
+        <div class="bar"><div id="huff-bar-encoded" class="bar-fill accent"></div></div>
+      </div>
+      <p id="huff-message" class="widget-message" aria-live="polite"></p>
+      <ul class="freq-list" id="huff-list"></ul>
+      <p class="note">Equal frequencies = equal-length codes. (Code-table overhead ignored.)</p>
+    </div>
+
+    <h3>Dictionaries — refer back instead of repeating</h3>
+    <div class="widget" id="lz-widget">
+      <p class="mono-output" id="lz-text"><span id="lz-first">THE CAT </span><span id="lz-repeat">THE CAT</span></p>
+      <p class="mono-output" id="lz-encoded" hidden>THE CAT <span class="ref-chip" id="lz-ref">&#8617; copy 7 chars from 8 back</span></p>
+      <button type="button" id="lz-button">1. Find the repeat</button>
+      <p id="lz-message" class="widget-message" aria-live="polite">Step through it.</p>
+    </div>
+  </section>
+
+  <section id="tradeoff">
+    <h2>2. Lossy: size vs. quality</h2>
+    <p>Drag the slider. PNG reference size: 10 MB — JPEG sizes are scaled to match.</p>
+
+    <div class="widget" id="jpeg-widget">
+      <div class="two-cols">
+        <figure>
+          <canvas id="jpeg-source" width="640" height="360"></canvas>
+          <figcaption>Original</figcaption>
+        </figure>
+        <figure>
+          <img id="jpeg-preview" width="640" height="360" alt="Compressed picture at the chosen quality">
+          <figcaption>JPEG at your quality</figcaption>
+        </figure>
+      </div>
+      <label for="jpeg-quality">Quality: <output id="jpeg-quality-out">70</output></label>
+      <input type="range" id="jpeg-quality" min="1" max="100" value="70">
+      <p id="jpeg-sizes" aria-live="polite"></p>
+      <div class="bar-row">
+        <span>PNG (lossless, 10 MB)</span>
+        <div class="bar"><div id="jpeg-bar-png" class="bar-fill plain"></div></div>
+      </div>
+      <div class="bar-row">
+        <span>JPEG</span>
+        <div class="bar"><div id="jpeg-bar-jpg" class="bar-fill accent"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="formats">
+    <h2>3. Comparing formats by file type</h2>
+    <p>Lossless = exact restore. Lossy = smaller, some detail lost.</p>
+
+    <div class="table-wrap">
+      <table id="format-table">
+        <thead>
+          <tr>
+            <th scope="col">File type</th>
+            <th scope="col">Lossless formats</th>
+            <th scope="col">Lossy formats</th>
+            <th scope="col">Usually choose</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Pictures</th>
+            <td><strong>PNG</strong> — screenshots, diagrams, sharp edges</td>
+            <td><strong>JPEG</strong> — photos, adjustable quality</td>
+            <td>JPEG for photos, PNG for graphics/text</td>
+          </tr>
+          <tr>
+            <th scope="row">Documents &amp; text</th>
+            <td><strong>ZIP</strong> — archives documents and code exactly</td>
+            <td>— none sensible; exact wording matters</td>
+            <td>ZIP (lossless)</td>
+          </tr>
+          <tr>
+            <th scope="row">Audio / music</th>
+            <td><strong>FLAC, WAV</strong> — exact sound</td>
+            <td><strong>MP3</strong> — about 1 MB/min vs. about 10 MB/min uncompressed</td>
+            <td>MP3 for listening, FLAC for archiving</td>
+          </tr>
+          <tr>
+            <th scope="row">Video</th>
+            <td><strong>FFV1 / uncompressed</strong> — exact frames, huge files</td>
+            <td><strong>MP4</strong> — stores frame changes, streaming size</td>
+            <td>MP4 for sharing, lossless for editing/archiving</td>
+          </tr>
+          <tr>
+            <th scope="row">Programs &amp; apps</th>
+            <td><strong>ZIP</strong> — exact restore, code must not change</td>
+            <td>— none; a changed byte can break the program</td>
+            <td>ZIP (lossless)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>Patterns saved, or detail discarded — that is file compression.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
