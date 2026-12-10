@@ -1,9 +1,10 @@
 "use strict";
 
-/* ============================================================
-   Widget 1: Run-Length Encoding (RLE)
-   "AAAAABBBCC" -> "5A3B2C"
-   ============================================================ */
+/*
+============================================================
+Widget 1: Run-Length Encoding (RLE)
+============================================================
+*/
 
 var rleInput = document.getElementById("rle-input");
 var rleOriginal = document.getElementById("rle-original");
@@ -74,10 +75,11 @@ document.querySelectorAll("[data-rle-preset]").forEach(function (button) {
 
 updateRle();
 
-/* ============================================================
-   Widget 2: Huffman coding
-   Frequent characters get short codes; rare ones get long codes.
-   ============================================================ */
+/*
+============================================================
+Widget 2: Huffman coding
+============================================================
+*/
 
 var huffTextEl = document.getElementById("huff-text");
 var huffSummary = document.getElementById("huff-summary");
@@ -198,11 +200,13 @@ document.querySelectorAll("[data-huff-preset]").forEach(function (button) {
 
 updateHuffman("THE CAT SAT ON THE MAT");
 
-/* ============================================================
-   Widget 3: real JPEG encoding with a quality slider.
-   The picture is drawn on a canvas, then the browser encodes
-   it as a JPEG blob; we measure and display the actual size.
-   ============================================================ */
+/*
+============================================================
+Widget 3: real JPEG encoding with a quality slider.
+The picture is drawn on a canvas, then the browser encodes
+it as a JPEG blob; we measure and display the actual size.
+============================================================
+*/
 
 var jpegCanvas = document.getElementById("jpeg-source");
 var jpegPreview = document.getElementById("jpeg-preview");
@@ -362,8 +366,130 @@ jpegCanvas.toBlob(function (blob) {
 updateJpeg();
 
 /* ============================================================
-   Small interactive window: LZ step-through.
+   Widget 4: audio compression.
+   A short melody is played through a low-pass filter. Lower
+   bitrate = lower filter cutoff (duller sound) and smaller file.
+   Sizes are the standard formula: bitrate x duration / 8.
    ============================================================ */
+
+var audioButton = document.getElementById("audio-button");
+var audioSlider = document.getElementById("audio-bitrate");
+var audioBitrateOut = document.getElementById("audio-bitrate-out");
+var audioSizes = document.getElementById("audio-sizes");
+var audioBarMp3 = document.getElementById("audio-bar-mp3");
+
+var SONGS_SECONDS = 180;                              // 3-minute song
+var WAV_BYTES = 44100 * 2 * 2 * SONGS_SECONDS;        // CD quality: 44.1 kHz, 16-bit, stereo
+
+var audioCtx = null;
+var audioFilter = null;
+var audioNodes = [];
+var audioStopTimer = null;
+var audioPlaying = false;
+
+function bitrateToCutoff(kbps) {
+  // 32 kbps sounds muffled (~1 kHz); 320 kbps keeps almost everything (~16 kHz).
+  return 1000 + (kbps - 32) / (320 - 32) * 15000;
+}
+
+function formatSongMb(bytes) {
+  return (bytes / 1000000).toFixed(1) + " MB";
+}
+
+function updateAudioSizes() {
+  var kbps = Number(audioSlider.value);
+  audioBitrateOut.textContent = audioSlider.value;
+
+  var mp3Bytes = kbps * 1000 * SONGS_SECONDS / 8;
+  audioSizes.textContent =
+    "3-minute song: WAV " + formatSongMb(WAV_BYTES) + " \u00B7 MP3 at " + kbps +
+    " kbps " + formatSongMb(mp3Bytes) + ".";
+  audioBarMp3.style.width = (mp3Bytes / WAV_BYTES * 100) + "%";
+
+  if (audioFilter && audioCtx) {
+    audioFilter.frequency.setTargetAtTime(bitrateToCutoff(kbps), audioCtx.currentTime, 0.05);
+  }
+}
+
+function stopAudio() {
+  if (audioStopTimer) {
+    clearTimeout(audioStopTimer);
+    audioStopTimer = null;
+  }
+  audioNodes.forEach(function (node) {
+    try { node.stop(); } catch (e) { /* already stopped */ }
+    node.disconnect();
+  });
+  audioNodes = [];
+  audioPlaying = false;
+  audioButton.textContent = "Play melody";
+}
+
+function playAudio() {
+  if (!audioCtx) {
+    var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) {
+      audioSizes.textContent = "Web Audio is not available in this browser.";
+      return;
+    }
+    audioCtx = new AudioContextClass();
+  }
+  audioCtx.resume();
+
+  audioFilter = audioCtx.createBiquadFilter();
+  audioFilter.type = "lowpass";
+  audioFilter.frequency.value = bitrateToCutoff(Number(audioSlider.value));
+  audioFilter.connect(audioCtx.destination);
+
+  var master = audioCtx.createGain();
+  master.gain.value = 0.15;
+  master.connect(audioFilter);
+  audioNodes.push(master);
+
+  // Simple melody; the last note is high, so low bitrates clearly dull it.
+  var notes = [262, 330, 392, 523, 392, 330, 262, 784, 1047];
+  var noteLength = 0.4;
+  var startAt = audioCtx.currentTime + 0.05;
+
+  notes.forEach(function (freq, i) {
+    var osc = audioCtx.createOscillator();
+    osc.type = "triangle";
+    osc.frequency.value = freq;
+
+    var gain = audioCtx.createGain();
+    var t = startAt + i * noteLength;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.9, t + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + noteLength - 0.05);
+
+    osc.connect(gain);
+    gain.connect(master);
+    osc.start(t);
+    osc.stop(t + noteLength);
+    audioNodes.push(osc);
+  });
+
+  audioPlaying = true;
+  audioButton.textContent = "Stop";
+  audioStopTimer = setTimeout(stopAudio, notes.length * noteLength * 1000 + 200);
+}
+
+audioButton.addEventListener("click", function () {
+  if (audioPlaying) {
+    stopAudio();
+  } else {
+    playAudio();
+  }
+});
+
+audioSlider.addEventListener("input", updateAudioSizes);
+updateAudioSizes();
+
+/*
+============================================================
+Small interactive window: LZ step-through.
+============================================================
+*/
 
 // Dictionary (LZ) step-through: find repeat, then replace it.
 var lzButton = document.getElementById("lz-button");
@@ -394,5 +520,4 @@ lzButton.addEventListener("click", function () {
     lzStep = 0;
   }
 });
-
 

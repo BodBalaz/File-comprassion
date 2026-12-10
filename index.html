@@ -8,7 +8,7 @@
 </head>
 <body>
 
-<header class="site-header">
+<header>
   <h1>How File Compression Works</h1>
   <p class="subtitle">Smaller files by exploiting patterns.</p>
 </header>
@@ -112,8 +112,29 @@
     </div>
   </section>
 
+  <section id="audio">
+    <h2>3. Audio compression</h2>
+    <p>Lossy audio removes sounds you barely hear. Lower bitrate = smaller file, duller sound.</p>
+
+    <div class="widget" id="audio-widget">
+      <button type="button" id="audio-button">Play melody</button>
+      <label for="audio-bitrate">Bitrate: <output id="audio-bitrate-out">128</output> kbps</label>
+      <input type="range" id="audio-bitrate" min="32" max="320" step="32" value="128">
+      <p id="audio-sizes" aria-live="polite"></p>
+      <div class="bar-row">
+        <span>WAV (uncompressed)</span>
+        <div class="bar"><div id="audio-bar-wav" class="bar-fill plain" style="width:100%"></div></div>
+      </div>
+      <div class="bar-row">
+        <span>MP3 (your bitrate)</span>
+        <div class="bar"><div id="audio-bar-mp3" class="bar-fill accent"></div></div>
+      </div>
+      <p class="note">Demo tone through a filter — not a real MP3 file. Sizes are for a 3-minute song.</p>
+    </div>
+  </section>
+
   <section id="formats">
-    <h2>3. Comparing formats by file type</h2>
+    <h2>4. Comparing formats by file type</h2>
     <p>Lossless = exact restore. Lossy = smaller, some detail lost.</p>
 
     <div class="table-wrap">
@@ -161,13 +182,7 @@
       </table>
     </div>
   </section>
-
 </main>
-
-<footer>
-  <p>Patterns saved, or detail discarded — that is file compression.</p>
-</footer>
-
-<script src="app.js"></script>
+<script src="script.js"></script>
 </body>
 </html>

@@ -13,12 +13,12 @@ body {
   background: #fff;
 }
 
-.site-header {
+header {
   padding: 24px 0 8px;
   border-bottom: 2px solid #ddd;
 }
 
-.site-header h1 {
+header h1 {
   margin: 0 0 4px;
   font-size: 2rem;
 }
@@ -335,14 +335,6 @@ tbody th {
   white-space: nowrap;
 }
 
-footer {
-  margin-top: 48px;
-  padding-top: 16px;
-  border-top: 2px solid #ddd;
-  color: #555;
-  font-size: 0.95rem;
-}
-
 /* Dictionary (LZ) step widget */
 #lz-repeat.is-highlighted {
   background: #ffe9a8;
@@ -356,5 +348,3 @@ footer {
   padding: 1px 8px;
   white-space: nowrap;
 }
-
-
