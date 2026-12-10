@@ -135,7 +135,6 @@
 
   <section id="formats">
     <h2>4. Comparing formats by file type</h2>
-    <p>Lossless = exact restore. Lossy = smaller, some detail lost.</p>
 
     <div class="table-wrap">
       <table id="format-table">
@@ -144,39 +143,33 @@
             <th scope="col">File type</th>
             <th scope="col">Lossless formats</th>
             <th scope="col">Lossy formats</th>
-            <th scope="col">Usually choose</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <th scope="row">Pictures</th>
-            <td><strong>PNG</strong> — screenshots, diagrams, sharp edges</td>
-            <td><strong>JPEG</strong> — photos, adjustable quality</td>
-            <td>JPEG for photos, PNG for graphics/text</td>
+            <td><strong>PNG, BMP, WebP</strong> — exact edges and text</td>
+            <td><strong>JPEG, WebP, AVIF</strong> — photos, adjustable quality</td>
           </tr>
           <tr>
             <th scope="row">Documents &amp; text</th>
-            <td><strong>ZIP</strong> — archives documents and code exactly</td>
+            <td><strong>ZIP, 7z</strong> — archives, exact restore</td>
             <td>— none sensible; exact wording matters</td>
-            <td>ZIP (lossless)</td>
           </tr>
           <tr>
             <th scope="row">Audio / music</th>
-            <td><strong>FLAC, WAV</strong> — exact sound</td>
-            <td><strong>MP3</strong> — about 1 MB/min vs. about 10 MB/min uncompressed</td>
-            <td>MP3 for listening, FLAC for archiving</td>
+            <td><strong>FLAC, WAV, ALAC</strong> — exact sound</td>
+            <td><strong>MP3, AAC, Ogg</strong> — MP3 e.g. about 1 MB/min vs. about 10 MB/min uncompressed</td>
           </tr>
           <tr>
             <th scope="row">Video</th>
-            <td><strong>FFV1 / uncompressed</strong> — exact frames, huge files</td>
-            <td><strong>MP4</strong> — stores frame changes, streaming size</td>
-            <td>MP4 for sharing, lossless for editing/archiving</td>
+            <td><strong>FFV1, uncompressed AVI</strong> — exact frames, huge files</td>
+            <td><strong>MP4, WebM</strong> — frame changes, streaming size</td>
           </tr>
           <tr>
             <th scope="row">Programs &amp; apps</th>
-            <td><strong>ZIP</strong> — exact restore, code must not change</td>
+            <td><strong>ZIP, 7z</strong> — exact restore; code must not change</td>
             <td>— none; a changed byte can break the program</td>
-            <td>ZIP (lossless)</td>
           </tr>
         </tbody>
       </table>
