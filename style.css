@@ -1,3 +1,40 @@
+:root {
+  --font-sans: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-mono: Consolas, "Courier New", monospace;
+  --font-size-base: 17px;
+  --font-size-title: 2rem;
+  --font-size-section: 1.4rem;
+  --font-size-subsection: 1.12rem;
+  --font-size-default: 1rem;
+  --font-size-small: 0.95rem;
+  --font-size-caption: 0.9rem;
+  --font-size-note: 0.92rem;
+  --font-size-mobile: 0.85rem;
+  --font-size-table: 0.98rem;
+  --font-weight-emphasis: 600;
+
+  --color-text: #222;
+  --color-muted: #555;
+  --color-secondary-text: #444;
+  --color-white: #fff;
+  --color-border: #ddd;
+  --color-border-strong: #ccc;
+  --color-border-input: #999;
+  --color-border-button: #888;
+  --color-code-background: #f0f0f0;
+  --color-surface-muted: #f4f4f4;
+  --color-widget-background: #fdfdfd;
+  --color-button-hover: #eef2ff;
+  --color-accent: #2563eb;
+  --color-success: #2e7d32;
+  --color-warning: #b26a00;
+  --color-danger: #c62828;
+  --color-bar-background: #eee;
+  --color-highlight: #ffe9a8;
+  --color-reference-background: #dbeafe;
+  --color-table-background: #fafafa;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -6,26 +43,26 @@ body {
   margin: 0 auto;
   max-width: 860px;
   padding: 0 20px 40px;
-  font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-  font-size: 17px;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
   line-height: 1.55;
-  color: #222;
-  background: #fff;
+  color: var(--color-text);
+  background: var(--color-white);
 }
 
 header {
   padding: 24px 0 8px;
-  border-bottom: 2px solid #ddd;
+  border-bottom: 2px solid var(--color-border);
 }
 
 header h1 {
   margin: 0 0 4px;
-  font-size: 2rem;
+  font-size: var(--font-size-title);
 }
 
 .subtitle {
   margin: 0 0 12px;
-  color: #555;
+  color: var(--color-muted);
 }
 
 section {
@@ -33,38 +70,38 @@ section {
 }
 
 h2 {
-  font-size: 1.4rem;
-  border-bottom: 1px solid #ddd;
+  font-size: var(--font-size-section);
+  border-bottom: 1px solid var(--color-border);
   padding-bottom: 6px;
 }
 
 h3 {
-  font-size: 1.12rem;
+  font-size: var(--font-size-subsection);
   margin-top: 28px;
 }
 
 code,
 pre {
-  font-family: Consolas, "Courier New", monospace;
+  font-family: var(--font-mono);
 }
 
 code {
-  background: #f0f0f0;
+  background: var(--color-code-background);
   padding: 1px 5px;
   border-radius: 3px;
 }
 
 pre {
-  background: #f4f4f4;
-  border: 1px solid #ddd;
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
   border-radius: 6px;
   padding: 12px 16px;
   overflow-x: auto;
 }
 
 .example-box {
-  background: #f4f4f4;
-  border-left: 4px solid #2563eb;
+  background: var(--color-surface-muted);
+  border-left: 4px solid var(--color-accent);
   padding: 4px 16px;
   margin: 16px 0;
 }
@@ -82,7 +119,7 @@ pre {
 }
 
 .card {
-  border: 1px solid #ccc;
+  border: 1px solid var(--color-border-strong);
   border-radius: 8px;
   padding: 6px 18px 14px;
 }
@@ -92,35 +129,35 @@ pre {
 }
 
 .card.lossless {
-  border-top: 5px solid #2e7d32;
+  border-top: 5px solid var(--color-success);
 }
 
 .card.lossy {
-  border-top: 5px solid #b26a00;
+  border-top: 5px solid var(--color-warning);
 }
 
 /* Widgets */
 
 .widget {
-  border: 1px solid #ccc;
+  border: 1px solid var(--color-border-strong);
   border-radius: 8px;
   padding: 16px 18px;
   margin: 16px 0 28px;
-  background: #fdfdfd;
+  background: var(--color-widget-background);
 }
 
 .widget label {
   display: block;
-  font-weight: 600;
+  font-weight: var(--font-weight-emphasis);
   margin-bottom: 6px;
 }
 
 .widget input[type="text"] {
   width: 100%;
-  font-size: 1rem;
-  font-family: Consolas, "Courier New", monospace;
+  font-size: var(--font-size-default);
+  font-family: var(--font-mono);
   padding: 8px 10px;
-  border: 1px solid #999;
+  border: 1px solid var(--color-border-input);
   border-radius: 4px;
 }
 
@@ -138,23 +175,23 @@ pre {
 
 button {
   font: inherit;
-  font-size: 0.95rem;
+  font-size: var(--font-size-small);
   padding: 6px 12px;
-  border: 1px solid #888;
+  border: 1px solid var(--color-border-button);
   border-radius: 4px;
-  background: #fff;
+  background: var(--color-white);
   cursor: pointer;
 }
 
 button:hover,
 button:focus {
-  background: #eef2ff;
+  background: var(--color-button-hover);
 }
 
 button.active {
-  background: #2563eb;
-  border-color: #2563eb;
-  color: #fff;
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-white);
 }
 
 .result-grid {
@@ -172,17 +209,17 @@ button.active {
 
 .result-label {
   display: block;
-  font-size: 0.9rem;
-  color: #555;
+  font-size: var(--font-size-caption);
+  color: var(--color-muted);
   margin-bottom: 4px;
 }
 
 .mono-output {
   display: block;
-  font-family: Consolas, "Courier New", monospace;
-  font-size: 1rem;
-  background: #f4f4f4;
-  border: 1px solid #ddd;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-default);
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
   border-radius: 4px;
   padding: 8px 10px;
   min-height: 2.4em;
@@ -196,8 +233,8 @@ p.mono-output {
 .result-size {
   display: block;
   margin-top: 4px;
-  font-size: 0.95rem;
-  color: #444;
+  font-size: var(--font-size-small);
+  color: var(--color-secondary-text);
 }
 
 .bar-row {
@@ -206,7 +243,7 @@ p.mono-output {
   align-items: center;
   gap: 10px;
   margin: 6px 0;
-  font-size: 0.95rem;
+  font-size: var(--font-size-small);
 }
 
 @media (max-width: 560px) {
@@ -218,7 +255,7 @@ p.mono-output {
 
 .bar {
   height: 18px;
-  background: #eee;
+  background: var(--color-bar-background);
   border-radius: 3px;
   overflow: hidden;
 }
@@ -236,26 +273,26 @@ p.mono-output {
 }
 
 .bar-fill.plain {
-  background: #999;
+  background: var(--color-border-input);
 }
 
 .bar-fill.accent {
-  background: #2563eb;
+  background: var(--color-accent);
 }
 
 /* JPEG larger than the lossless PNG: warn in red. */
 .bar-fill.is-too-big {
-  background: #c62828;
+  background: var(--color-danger);
 }
 
 .widget-message {
-  font-weight: 600;
+  font-weight: var(--font-weight-emphasis);
   margin: 10px 0 0;
 }
 
 .note {
-  font-size: 0.92rem;
-  color: #555;
+  font-size: var(--font-size-note);
+  color: var(--color-muted);
   margin-bottom: 0;
 }
 
@@ -270,8 +307,8 @@ p.mono-output {
   column-gap: 10px;
   row-gap: 3px;
   align-items: center;
-  font-family: Consolas, "Courier New", monospace;
-  font-size: 0.95rem;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-small);
 }
 
 .freq-list li {
@@ -291,21 +328,21 @@ p.mono-output {
 @media (max-width: 560px) {
   .freq-list {
     grid-template-columns: 8rem 1fr 6.8rem;
-    font-size: 0.85rem;
+    font-size: var(--font-size-mobile);
   }
 }
 
 .freq-list .freq-bar {
   width: 100%;
   height: 12px;
-  background: #eee;
+  background: var(--color-bar-background);
   border-radius: 2px;
   overflow: hidden;
 }
 
 .freq-list .freq-bar > div {
   height: 100%;
-  background: #2563eb;
+  background: var(--color-accent);
 }
 
 figure {
@@ -317,14 +354,14 @@ figure img {
   width: 100%;
   height: auto;
   display: block;
-  border: 1px solid #ccc;
+  border: 1px solid var(--color-border-strong);
   border-radius: 4px;
-  background: #fff;
+  background: var(--color-white);
 }
 
 figcaption {
-  font-size: 0.9rem;
-  color: #555;
+  font-size: var(--font-size-caption);
+  color: var(--color-muted);
   margin-top: 6px;
 }
 
@@ -336,35 +373,35 @@ figcaption {
 table {
   border-collapse: collapse;
   width: 100%;
-  font-size: 0.98rem;
+  font-size: var(--font-size-table);
 }
 
 th,
 td {
-  border: 1px solid #ccc;
+  border: 1px solid var(--color-border-strong);
   padding: 10px 12px;
   text-align: left;
   vertical-align: top;
 }
 
 thead th {
-  background: #f0f0f0;
+  background: var(--color-code-background);
 }
 
 tbody th {
-  background: #fafafa;
+  background: var(--color-table-background);
   white-space: nowrap;
 }
 
 /* Dictionary (LZ) step widget */
 #lz-repeat.is-highlighted {
-  background: #ffe9a8;
+  background: var(--color-highlight);
   border-radius: 3px;
 }
 
 .ref-chip {
-  background: #dbeafe;
-  border: 1px solid #2563eb;
+  background: var(--color-reference-background);
+  border: 1px solid var(--color-accent);
   border-radius: 10px;
   padding: 1px 8px;
   white-space: nowrap;

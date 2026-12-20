@@ -18,7 +18,7 @@
   <section id="how">
     <h2>1. How lossless works: find repetition</h2>
 
-    <h3>RLE — store the count</h3>
+    <h3>RLE - store the count</h3>
     <div class="widget" id="rle-widget">
       <label for="rle-input">Text:</label>
       <input type="text" id="rle-input" value="AAAAABBBCCDDDD" maxlength="60"
@@ -52,7 +52,7 @@
       <p class="note"><code>AAAAABBBCC</code> → <code>5A3B2C</code>. No runs, no gain.</p>
     </div>
 
-    <h3>Huffman — frequent symbols, short codes</h3>
+    <h3>Huffman - frequent symbols, short codes</h3>
     <div class="widget" id="huffman-widget">
       <div class="preset-row" role="group" aria-label="Example texts">
         <button type="button" data-huff-preset="THE CAT SAT ON THE MAT">Sentence</button>
@@ -74,7 +74,7 @@
       <p class="note">Equal frequencies = equal-length codes. (Code-table overhead ignored.)</p>
     </div>
 
-    <h3>Dictionaries — refer back instead of repeating</h3>
+    <h3>Dictionaries - refer back instead of repeating</h3>
     <div class="widget" id="lz-widget">
       <p class="mono-output" id="lz-text"><span id="lz-first">THE CAT </span><span id="lz-repeat">THE CAT</span></p>
       <p class="mono-output" id="lz-encoded" hidden>THE CAT <span class="ref-chip" id="lz-ref">&#8617; copy 7 chars from 8 back</span></p>
@@ -85,7 +85,7 @@
 
   <section id="tradeoff">
     <h2>2. Lossy: size vs. quality</h2>
-    <p>Drag the slider. PNG reference size: 10 MB — JPEG sizes are scaled to match.</p>
+    <p>Drag the slider. PNG reference size: 10 MB - JPEG sizes are scaled to match.</p>
 
     <div class="widget" id="jpeg-widget">
       <div class="two-cols">
@@ -129,7 +129,7 @@
         <span>MP3 (your bitrate)</span>
         <div class="bar"><div id="audio-bar-mp3" class="bar-fill accent"></div></div>
       </div>
-      <p class="note">Demo tone through a filter — not a real MP3 file. Sizes are for a 3-minute song.</p>
+      <p class="note">Demo tone through a filter - not a real MP3 file. Sizes are for a 3-minute song.</p>
     </div>
   </section>
 
@@ -148,28 +148,28 @@
         <tbody>
           <tr>
             <th scope="row">Pictures</th>
-            <td><strong>PNG, BMP, WebP</strong> — exact edges and text</td>
-            <td><strong>JPEG, WebP, AVIF</strong> — photos, adjustable quality</td>
+            <td><strong>PNG, BMP, WebP</strong> - exact edges and text</td>
+            <td><strong>JPEG, WebP, AVIF</strong> - photos, adjustable quality</td>
           </tr>
           <tr>
             <th scope="row">Documents &amp; text</th>
-            <td><strong>ZIP, 7z</strong> — archives, exact restore</td>
-            <td>— none sensible; exact wording matters</td>
+            <td><strong>ZIP, 7z</strong> - archives, exact restore</td>
+            <td>- none sensible; exact wording matters</td>
           </tr>
           <tr>
             <th scope="row">Audio / music</th>
-            <td><strong>FLAC, WAV, ALAC</strong> — exact sound</td>
-            <td><strong>MP3, AAC, Ogg</strong> — MP3 e.g. about 1 MB/min vs. about 10 MB/min uncompressed</td>
+            <td><strong>FLAC, WAV, ALAC</strong> - exact sound</td>
+            <td><strong>MP3, AAC, Ogg</strong> - MP3 e.g. about 1 MB/min vs. about 10 MB/min uncompressed</td>
           </tr>
           <tr>
             <th scope="row">Video</th>
-            <td><strong>FFV1, uncompressed AVI</strong> — exact frames, huge files</td>
-            <td><strong>MP4, WebM</strong> — frame changes, streaming size</td>
+            <td><strong>FFV1, uncompressed AVI</strong> - exact frames, huge files</td>
+            <td><strong>MP4, WebM</strong> - frame changes, streaming size</td>
           </tr>
           <tr>
             <th scope="row">Programs &amp; apps</th>
-            <td><strong>ZIP, 7z</strong> — exact restore; code must not change</td>
-            <td>— none; a changed byte can break the program</td>
+            <td><strong>ZIP, 7z</strong> - exact restore; code must not change</td>
+            <td>- none; a changed byte can break the program</td>
           </tr>
         </tbody>
       </table>
